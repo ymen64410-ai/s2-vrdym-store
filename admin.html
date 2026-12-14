@@ -1,0 +1,173 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRDYM ADMIN</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080808;
+color:white;
+font-family:Arial;
+padding:20px;
+}
+header{
+text-align:center;
+padding:25px;
+color:#d6b45c;
+font-size:27px;
+font-weight:bold;
+}
+.container{
+max-width:750px;
+margin:auto;
+}
+.box{
+background:#151515;
+padding:22px;
+border:1px solid #b99745;
+border-radius:12px;
+margin-bottom:20px;
+}
+h2{color:#d6b45c}
+input,select{
+width:100%;
+padding:13px;
+margin:8px 0;
+background:#080808;
+color:white;
+border:1px solid #555;
+border-radius:7px;
+}
+button{
+padding:12px;
+border:0;
+border-radius:7px;
+background:#c9a343;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+.product{
+background:#222;
+padding:15px;
+margin:10px 0;
+border-radius:8px;
+}
+.delete{
+background:#a83232;
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>𝐒𝟐 𝐈 𝐕𝐑𝐃𝐘𝐌<br>ADMIN PANEL</header>
+
+<div class="container">
+
+<div class="box">
+<h2>إضافة منتج جديد</h2>
+
+<input id="name" placeholder="اسم المنتج">
+
+<select id="category">
+<option value="يوزرات">يوزرات</option>
+<option value="تصاميم">تصاميم</option>
+<option value="خدمات">خدمات</option>
+</select>
+
+<input id="price" placeholder="السعر">
+
+<select id="status">
+<option value="متاح">متاح</option>
+<option value="مباع">مباع</option>
+</select>
+
+<button onclick="addProduct()">إضافة المنتج</button>
+</div>
+
+<div class="box">
+<h2>المنتجات الحالية</h2>
+<div id="products"></div>
+</div>
+
+</div>
+
+<script>
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+
+function save(){
+localStorage.setItem("products",JSON.stringify(products));
+show();
+}
+
+function addProduct(){
+let name=document.getElementById("name").value.trim();
+let category=document.getElementById("category").value;
+let price=document.getElementById("price").value.trim();
+let status=document.getElementById("status").value;
+
+if(!name||!price){
+alert("أكمل بيانات المنتج");
+return;
+}
+
+products.push({
+id:Date.now(),
+name,category,price,status
+});
+
+save();
+
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+}
+
+function removeProduct(id){
+products=products.filter(p=>p.id!==id);
+save();
+}
+
+function editProduct(id){
+let p=products.find(x=>x.id===id);
+let newPrice=prompt("أدخل السعر الجديد",p.price);
+if(newPrice!==null && newPrice.trim()){
+p.price=newPrice.trim();
+save();
+}
+}
+
+function show(){
+let html="";
+products.forEach(p=>{
+html+=`
+<div class="product">
+<h3>${escapeHTML(p.name)}</h3>
+<p>القسم: ${escapeHTML(p.category)}</p>
+<p>السعر: ${escapeHTML(p.price)}</p>
+<p>الحالة: ${escapeHTML(p.status)}</p>
+<button onclick="editProduct(${p.id})">تعديل السعر</button>
+<button class="delete" onclick="removeProduct(${p.id})">حذف</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html||"لا توجد منتجات";
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+show();
+</script>
+
+</body>
+</html>
+```
